@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nexus AI - Job Description Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-light: #a855f7;
+      --secondary: #06b6d4;
+      --accent: #f59e0b;
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #1a1625;
+      --bg-tertiary: #2d1b69;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --glow-primary: rgba(124, 58, 237, 0.4);
+      --glow-secondary: rgba(6, 182, 212, 0.3);
+      --gradient-primary: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #06b6d4 100%);
+      --gradient-surface: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(168, 85, 247, 0.05) 100%);
+      --shadow-glow: 0 0 50px rgba(124, 58, 237, 0.3);
+      --shadow-intense: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+        linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      animation: backgroundShift 20s ease-in-out infinite;
+      z-index: -2;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      z-index: -1;
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(-20px) translateY(-10px); }
+      50% { transform: translateX(20px) translateY(-20px); }
+      75% { transform: translateX(-10px) translateY(10px); }
+    }
+
+    .app-container {
+      height: 100vh;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 300px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--gradient-surface);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: var(--shadow-glow);
+      animation: logoGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes logoGlow {
+      0% { box-shadow: 0 0 20px rgba(124, 58, 237, 0.4); }
+      100% { box-shadow: 0 0 30px rgba(124, 58, 237, 0.6); }
+    }
+
+    .logo-text {
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .logo-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: -0.25rem;
+    }
+
+    .conversation-list {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .conversation-item {
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .conversation-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .conversation-item:hover::before {
+      left: 100%;
+    }
+
+    .conversation-item:hover {
+      background: var(--surface-hover);
+      border-color: rgba(124, 58, 237, 0.3);
+      transform: translateX(4px);
+    }
+
+    .conversation-item.active {
+      background: rgba(124, 58, 237, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+    }
+
+    .conversation-title {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .conversation-preview {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .main-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .chat-header {
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chat-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--gradient-surface);
+      opacity: 0.5;
+      z-index: -1;
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .chat-avatar {
+      width: 48px;
+      height: 48px;
+      background: var(--gradient-primary);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: var(--shadow-glow);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .chat-info h1 {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .chat-info p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: statusPulse 2s ease-in-out infinite;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .chat-controls {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .control-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-secondary);
+    }
+
+    .control-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.3);
+      border-radius: 3px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(124, 58, 237, 0.5);
+    }
+
+    .message {
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: messageSlide 0.6s ease-out forwards;
+    }
+
+    @keyframes messageSlide {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .message-ai {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .message-content {
+      max-width: 70%;
+      position: relative;
+    }
+
+    .message-bubble {
+      padding: 1.25rem 1.5rem;
+      border-radius: 20px;
+      position: relative;
+      backdrop-filter: blur(10px);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .message-user .message-bubble {
+      background: var(--gradient-primary);
+      color: var(--text-primary);
+      border-bottom-right-radius: 8px;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.3);
+    }
+
+    .message-ai .message-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .message-ai .message-bubble::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      margin: 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    .message-user .message-avatar {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+      order: 2;
+    }
+
+    .message-ai .message-avatar {
+      background: var(--gradient-primary);
+      color: var(--text-primary);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      margin-bottom: 2rem;
+    }
+
+    .typing-indicator.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 0.25rem;
+      padding: 1rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      border-bottom-left-radius: 8px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: typingBounce 1.4s ease-in-out infinite;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    .chat-input-container {
+      padding: 2rem;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      position: relative;
+    }
+
+    .chat-input-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--gradient-primary);
+      opacity: 0.3;
+    }
+
+    .input-wrapper {
+      position: relative;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .input-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.1), transparent);
+      transition: left 0.8s ease;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1), 0 0 32px rgba(124, 58, 237, 0.2);
+    }
+
+    .input-wrapper:focus-within::before {
+      left: 100%;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: inherit;
+      padding: 0.5rem 0;
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .send-btn {
+      background: var(--gradient-primary) !important;
+      color: var(--text-primary) !important;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+
+    .send-btn:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4) !important;
+      transform: scale(1.1) !important;
+    }
+
+    .quick-suggestions {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-chip {
+      padding: 0.5rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .suggestion-chip::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      opacity: 0.1;
+      transition: left 0.4s ease;
+    }
+
+    .suggestion-chip:hover::before {
+      left: 100%;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    .job-description-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .job-description-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+    }
+
+    .job-section {
+      margin-bottom: 1.25rem;
+    }
+
+    .job-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .job-section-title {
+      color: var(--primary-light);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .job-section-content {
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .job-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .job-list li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .job-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-action {
+      padding: 0.5rem 1rem;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .card-action:hover {
+      background: rgba(124, 58, 237, 0.1);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .card-action.primary {
+      background: var(--gradient-primary);
+      border-color: transparent;
+    }
+
+    .card-action.primary:hover {
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+
+    .floating-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: float 20s linear infinite;
+      opacity: 0.1;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.1;
+      }
+      90% {
+        opacity: 0.1;
+      }
+      100% {
+        transform: translateY(-10px) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        order: 2;
+      }
+
+      .main-chat {
+        order: 1;
+        height: calc(100vh - 200px);
+      }
+
+      .chat-messages {
+        padding: 1rem;
+      }
+
+      .message-content {
+        max-width: 85%;
+      }
+
+      .chat-input-container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-particles" id="particles"></div>
+  
+  <div class="app-container">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">🚀</div>
+          <div>
+            <div class="logo-text">Nexus AI</div>
+            <div class="logo-subtitle">Job Studio</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="conversation-list">
+        <div class="conversation-item active">
+          <div class="conversation-title">Frontend Developer - TechCorp</div>
+          <div class="conversation-preview">Creating responsive web applications...</div>
+        </div>
+        <div class="conversation-item">
+          <div class="conversation-title">Product Manager - StartupXYZ</div>
+          <div class="conversation-preview">Defining product strategy and...</div>
+        </div>
+        <div class="conversation-item">
+          <div class="conversation-title">Data Scientist - AI Labs</div>
+          <div class="conversation-preview">Machine learning expertise...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-chat">
+      <div class="chat-header">
+        <div class="chat-title">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-info">
+            <h1>Nexus AI Assistant</h1>
+            <p><div class="status-indicator"></div>Online • Ready to create amazing job descriptions</p>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <div class="control-btn" title="Settings">⚙</div>
+          <div class="control-btn" title="Export">📤</div>
+          <div class="control-btn" title="Share">🔗</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="message message-ai">
+          <div class="message-avatar">AI</div>
+          <div class="message-content">
+            <div class="message-bubble">
+              <div style="font-size: 1.1rem; margin-bottom: 0.5rem;">👋 <strong>Welcome to Nexus AI Job Studio!</strong></div>
+              
+              I'm your advanced AI assistant, designed to create world-class job descriptions that attract top talent. I understand company culture, industry standards, and what makes candidates excited about opportunities.
+              
+              <br><br><strong>What makes me different:</strong><br>
+              🎯 Industry-specific expertise<br>
+              🔍 ATS-optimized content<br>
+              🌟 Compelling value propositions<br>
+              📊 Data-driven requirements<br>
+              
+              <br>Tell me about the role you're looking to fill, and I'll craft something extraordinary!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="message-avatar">AI</div>
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <div class="quick-suggestions">
+          <div class="suggestion-chip" onclick="sendQuickMessage('Senior Frontend Engineer at a fintech startup')">🚀 Frontend Engineer</div>
+          <div class="suggestion-chip" onclick="sendQuickMessage('Product Manager for SaaS platform')">📱 Product Manager</div>
+          <div class="suggestion-chip" onclick="sendQuickMessage('Senior Backend Developer with microservices experience')">⚡ Backend Developer</div>
+          <div class="suggestion-chip" onclick="sendQuickMessage('UI/UX Designer for mobile apps')">🎨 UI/UX Designer</div>
+        </div>
+        
+        <form onsubmit="sendMessage(event)">
+          <div class="input-wrapper">
+            <input 
+              type="text" 
+              class="chat-input" 
+              id="messageInput"
+              placeholder="Describe the role, company, and requirements you're looking for..."
+              autocomplete="off"
+            />
+            <div class="input-actions">
+              <button type="button" class="action-btn" title="Attach file">📎</button>
+              <button type="button" class="action-btn" title="Voice input">🎤</button>
+              <button type="submit" class="action-btn send-btn" title="Send message">➤</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create floating particles
+    function createParticles() {
+      const particleContainer = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (Math.random() * 20 + 10) + 's';
+        particleContainer.appendChild(particle);
+      }
+    }
+
+    createParticles();
+
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    // Job description templates
+    const jobDescriptions = {
+      'frontend': {
+        title: 'Senior Frontend Engineer',
+        company: 'TechFlow Innovations',
+        type: 'Full-time • Remote-first • $120k-180k',
+        description: 'Join our elite engineering team building the next generation of fintech solutions. You\'ll architect beautiful, performant interfaces that millions of users depend on daily.',
+        responsibilities: [
+          'Lead frontend architecture decisions for our core banking platform',
+          'Mentor junior developers and establish coding standards',
+          'Collaborate with
